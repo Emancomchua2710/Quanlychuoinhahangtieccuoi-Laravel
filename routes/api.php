@@ -8,6 +8,7 @@ use App\Http\Controllers\FoodController;
 use App\Http\Controllers\RestaurantController;
 use App\Http\Controllers\AuthController; 
 use App\Http\Controllers\Api\PasswordResetController;
+use App\Http\Controllers\Api\ProfileController;
 
 
 /*
@@ -20,11 +21,6 @@ use App\Http\Controllers\Api\PasswordResetController;
 | be assigned to the "api" middleware group. Make something great!
 |
 */
-Route::prefix('password-reset')->group(function () {
-    Route::post('/send-otp', [PasswordResetController::class, 'sendOtp']);
-    Route::post('/verify-otp', [PasswordResetController::class, 'verifyOtp']);
-    Route::post('/reset', [PasswordResetController::class, 'resetPassword']);
-});
 
 Route::middleware('auth:sanctum')->get('/user', function (Request $request) {
     return $request->user();
@@ -37,18 +33,28 @@ Route::delete('/users/{id}', [UserController::class, 'destroy']);
 // Xác thực người dùng 
 Route::post('/register', [AuthController::class, 'register']);
 Route::post('/login', [AuthController::class, 'login']);
-// API 1: Gửi mã OTP đến email
-//Route::post('/send-otp', [AuthController::class, 'sendPasswordOtp']);
-// API 2: Đặt lại mật khẩu bằng OTP
-//Route::post('/reset-password-with-otp', [AuthController::class, 'resetPasswordWithOtp']);
-// danh sách dịch vụ
+
+// Đặt lại mật khẩu
+Route::prefix('password-reset')->group(function () {
+    Route::post('/send-otp', [PasswordResetController::class, 'sendOtp']);
+    Route::post('/verify-otp', [PasswordResetController::class, 'verifyOtp']);
+    Route::post('/reset', [PasswordResetController::class, 'resetPassword']);
+});
+
+// Hồ sơ người dùng
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar']);
+    Route::delete('/profile', [ProfileController::class, 'destroy']);
+    Route::put('/changePassword', [ProfileController::class, 'changePassword']);
+});
 
 Route::get('/services', [ServiceController::class, 'index']);
 Route::get('/services/{id}', [ServiceController::class, 'show']);
 Route::post('/services', [ServiceController::class, 'store']);
 Route::put('/services/{id}', [ServiceController::class, 'update']);
 Route::delete('/services/{id}', [ServiceController::class, 'destroy']);
-
 Route::get('/top-restaurants', [RestaurantController::class, 'topRestaurants']);
 
 //Food
