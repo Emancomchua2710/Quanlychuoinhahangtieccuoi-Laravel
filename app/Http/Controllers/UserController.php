@@ -9,6 +9,7 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
+<<<<<<< HEAD
     public function login(Request $request)
     {
         $user = User::where('email', $request->email)->first();
@@ -55,106 +56,56 @@ class UserController extends Controller
         );
 
         return response()->json($users);
+=======
+    // Lấy danh sách user
+    public function index()
+    {
+        return response()->json(User::all(), 200);
+>>>>>>> hai/profileUser
     }
 
-    // ➕ Thêm user mới
+    // Thêm user
     public function store(Request $request)
     {
-        $validated = $request->validate([
-            'username' => 'required|unique:users|max:50',
+        $request->validate([
+            'username' => 'required|unique:users',
             'email' => 'required|email|unique:users',
             'password' => 'required|min:6',
             'role' => 'required|in:admin,staff,customer',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
-            'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string|max:255',
         ]);
 
-        // Xử lý file ảnh nếu có
-        if ($request->hasFile('image')) {
-            $file = $request->file('image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/users'), $fileName);
-            $validated['image_url'] = 'uploads/users/' . $fileName;
-        }
-
-        // Hash password
-        $validated['password_hash'] = Hash::make($validated['password']);
-        unset($validated['password']);
-
-        $user = User::create($validated);
-
-        if ($user->image_url) {
-            $user->image_url = asset($user->image_url);
-        }
+        $user = User::create([
+            'username' => $request->username,
+            'password_hash' => Hash::make($request->password),
+            'email' => $request->email,
+            'role' => $request->role,
+            'image_url' => $request->image_url,
+        ]);
 
         return response()->json($user, 201);
     }
 
-    // ✏️ Cập nhật user
+    // Sửa user
     public function update(Request $request, $id)
     {
         $user = User::findOrFail($id);
 
-        $validated = $request->validate([
-            'username' => 'sometimes|required|unique:users,username,' . $id . ',user_id|max:50',
-            'email' => 'sometimes|required|email|unique:users,email,' . $id . ',user_id',
-            'password' => 'nullable|min:6',
-            'role' => 'sometimes|required|in:admin,staff,customer',
-            'image' => 'nullable|image|mimes:jpg,jpeg,png,gif|max:2048',
-            'phone' => 'nullable|string|max:20',
-            'address' => 'nullable|string|max:255',
+        $user->update([
+            'username' => $request->username ?? $user->username,
+            'email' => $request->email ?? $user->email,
+            'role' => $request->role ?? $user->role,
+            'image_url' => $request->image_url ?? $user->image_url,
         ]);
 
-        // Xử lý ảnh
-        if ($request->hasFile('image')) {
-            if ($user->image_url && file_exists(public_path($user->image_url))) {
-                unlink(public_path($user->image_url));
-            }
-            $file = $request->file('image');
-            $fileName = time() . '_' . $file->getClientOriginalName();
-            $file->move(public_path('uploads/users'), $fileName);
-            $validated['image_url'] = 'uploads/users/' . $fileName;
-        }
-
-        // Hash password nếu có
-        if (!empty($validated['password'])) {
-            $validated['password_hash'] = Hash::make($validated['password']);
-            unset($validated['password']);
-        }
-
-        $user->update($validated);
-
-        if ($user->image_url) {
-            $user->image_url = asset($user->image_url);
-        }
-
-        return response()->json($user);
+        return response()->json($user, 200);
     }
 
-    // 🔍 Lấy chi tiết user
-    public function show($id)
-    {
-        $user = User::findOrFail($id);
-        if ($user->image_url && !preg_match('/^https?:\/\//', $user->image_url)) {
-            $user->image_url = asset($user->image_url);
-        }
-        $user->phone = $user->phone ?? '';
-        $user->address = $user->address ?? '';
-        return response()->json($user);
-    }
-
-    // 🗑️ Xóa user
+    // Xóa user
     public function destroy($id)
     {
         $user = User::findOrFail($id);
-
-        if ($user->image_url && file_exists(public_path($user->image_url))) {
-            unlink(public_path($user->image_url));
-        }
-
         $user->delete();
 
-        return response()->json(['message' => 'User đã được xóa'], 200);
+        return response()->json(['message' => 'User deleted'], 200);
     }
 }

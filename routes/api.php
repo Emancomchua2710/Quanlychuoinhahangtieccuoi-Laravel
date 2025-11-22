@@ -2,15 +2,22 @@
 
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Route;
-use Illuminate\Support\Facades\DB;
 use App\Http\Controllers\UserController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\RestaurantController;
+<<<<<<< HEAD
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PromotionController;
+=======
+use App\Http\Controllers\AuthController; 
+use App\Http\Controllers\Api\PasswordResetController;
+use App\Http\Controllers\Api\ProfileController;
+
+
+>>>>>>> hai/profileUser
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -32,16 +39,33 @@ Route::get('/users', [UserController::class, 'index']);
 Route::post('/users', [UserController::class, 'store']);
 Route::put('/users/{id}', [UserController::class, 'update']);
 Route::delete('/users/{id}', [UserController::class, 'destroy']);
-Route::get('/users/{id}', [UserController::class, 'show']);
 
-// danh sách dịch vụ
+// Xác thực người dùng 
+Route::post('/register', [AuthController::class, 'register']);
+Route::post('/login', [AuthController::class, 'login']);
+
+// Đặt lại mật khẩu
+Route::prefix('password-reset')->group(function () {
+    Route::post('/send-otp', [PasswordResetController::class, 'sendOtp']);
+    Route::post('/verify-otp', [PasswordResetController::class, 'verifyOtp']);
+    Route::post('/reset', [PasswordResetController::class, 'resetPassword']);
+});
+
+// Hồ sơ người dùng
+Route::middleware('auth:sanctum')->group(function () {
+    Route::get('/profile', [ProfileController::class, 'show']);
+    Route::put('/profile', [ProfileController::class, 'update']);
+    Route::post('/profile/avatar', [ProfileController::class, 'uploadAvatar']);
+    Route::delete('/profile', [ProfileController::class, 'destroy']);
+    Route::put('/changePassword', [ProfileController::class, 'changePassword']);
+});
+
 Route::get('/services', [ServiceController::class, 'index']);
 Route::get('/services/{id}', [ServiceController::class, 'show']);
 Route::post('/services', [ServiceController::class, 'store']);
 Route::put('/services/{id}', [ServiceController::class, 'update']);
 Route::delete('/services/{id}', [ServiceController::class, 'destroy']);
-
-
+Route::get('/top-restaurants', [RestaurantController::class, 'topRestaurants']);
 
 //Food
 Route::get('/foods', [FoodController::class, 'index']);
@@ -50,34 +74,9 @@ Route::post('/foods', [FoodController::class, 'store']);
 Route::put('/foods/{id}', [FoodController::class, 'update']);
 Route::delete('/foods/{id}', [FoodController::class, 'destroy']);
 
-// ================== API DANH SÁCH THÀNH PHỐ ==================
-Route::get('/restaurants/city', function () {
-    $cities = DB::table('restaurants')
-        ->select('city')
-        ->distinct()
-        ->whereNotNull('city')
-        ->pluck('city');
-    return response()->json(['cities' => $cities]);
-});
-
-
-// ================== API DANH SÁCH PHƯỜNG / XÃ THEO THÀNH PHỐ ==================
-Route::get('/restaurants/ward', function (Request $request) {
-    $city = trim($request->query('city'));
-
-    $wards = DB::table('restaurants')
-        ->select('ward')
-        ->whereRaw('LOWER(city) = ?', [strtolower($city)])
-        ->whereNotNull('ward')
-        ->distinct()
-        ->pluck('ward');
-
-    return response()->json(['wards' => $wards]);
-});
 
 
 //Nhà hàng
-Route::get('/restaurants/search', [RestaurantController::class, 'search']);
 Route::get('/restaurants', [RestaurantController::class, 'index']);
 Route::get('/restaurants/{id}', [RestaurantController::class, 'show']);
 Route::post('/restaurants', [RestaurantController::class, 'store']);
@@ -85,6 +84,7 @@ Route::put('/restaurants/{id}', [RestaurantController::class, 'update']);
 Route::delete('/restaurants/{id}', [RestaurantController::class, 'destroy']);
 Route::get('/top-restaurants', [RestaurantController::class, 'topRestaurants']);
 
+<<<<<<< HEAD
 // 🏛️ Sảnh tiệc (Hall)
 Route::get('/halls', [HallController::class, 'index']);
 Route::get('/halls/{id}', [HallController::class, 'show']);
@@ -122,3 +122,5 @@ Route::post('/promotions', [PromotionController::class, 'store']);
 Route::post('/promotions/{id}', [PromotionController::class, 'update']); // POST thay vì PUT để upload ảnh dễ dàng
 Route::delete('/promotions/{id}', [PromotionController::class, 'destroy']);
 
+=======
+>>>>>>> hai/profileUser
