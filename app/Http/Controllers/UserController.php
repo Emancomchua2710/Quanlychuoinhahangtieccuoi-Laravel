@@ -9,7 +9,6 @@ use Illuminate\Support\Facades\Hash;
 
 class UserController extends Controller
 {
-<<<<<<< HEAD
     public function login(Request $request)
     {
         $user = User::where('email', $request->email)->first();
@@ -56,12 +55,6 @@ class UserController extends Controller
         );
 
         return response()->json($users);
-=======
-    // Lấy danh sách user
-    public function index()
-    {
-        return response()->json(User::all(), 200);
->>>>>>> hai/profileUser
     }
 
     // Thêm user

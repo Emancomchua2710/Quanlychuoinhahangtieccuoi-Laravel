@@ -6,18 +6,14 @@ use App\Http\Controllers\UserController;
 use App\Http\Controllers\ServiceController;
 use App\Http\Controllers\FoodController;
 use App\Http\Controllers\RestaurantController;
-<<<<<<< HEAD
 use App\Http\Controllers\HallController;
 use App\Http\Controllers\InventoryController;
 use App\Http\Controllers\PaymentController;
 use App\Http\Controllers\PromotionController;
-=======
 use App\Http\Controllers\AuthController; 
 use App\Http\Controllers\Api\PasswordResetController;
 use App\Http\Controllers\Api\ProfileController;
 
-
->>>>>>> hai/profileUser
 /*
 |--------------------------------------------------------------------------
 | API Routes
@@ -84,8 +80,7 @@ Route::put('/restaurants/{id}', [RestaurantController::class, 'update']);
 Route::delete('/restaurants/{id}', [RestaurantController::class, 'destroy']);
 Route::get('/top-restaurants', [RestaurantController::class, 'topRestaurants']);
 
-<<<<<<< HEAD
-// 🏛️ Sảnh tiệc (Hall)
+// Sảnh tiệc (Hall)
 Route::get('/halls', [HallController::class, 'index']);
 Route::get('/halls/{id}', [HallController::class, 'show']);
 Route::post('/halls', [HallController::class, 'store']);
@@ -122,5 +117,3 @@ Route::post('/promotions', [PromotionController::class, 'store']);
 Route::post('/promotions/{id}', [PromotionController::class, 'update']); // POST thay vì PUT để upload ảnh dễ dàng
 Route::delete('/promotions/{id}', [PromotionController::class, 'destroy']);
 
-=======
->>>>>>> hai/profileUser

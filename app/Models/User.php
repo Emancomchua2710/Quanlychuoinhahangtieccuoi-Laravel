@@ -3,28 +3,12 @@
 namespace App\Models;
 
 use Illuminate\Foundation\Auth\User as Authenticatable;
-<<<<<<< HEAD
-use Laravel\Sanctum\HasApiTokens;
-use Illuminate\Database\Eloquent\Factories\HasFactory;
-use Illuminate\Notifications\Notifiable;
-
-class User extends Authenticatable
-{
-    use HasApiTokens, HasFactory, Notifiable;
-
-    protected $table = 'users';
-    protected $primaryKey = 'user_id';
-    public $incrementing = true;
-    protected $keyType = 'int';
-    public $timestamps = false;
-=======
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     use HasApiTokens, Notifiable;
->>>>>>> hai/profileUser
 
     // Tên cột timestamp duy nhất
     const CREATED_AT = 'created_at';
@@ -45,15 +29,6 @@ class User extends Authenticatable
         'address',
         'image_url',
     ];
-
-<<<<<<< HEAD
-    // Để Laravel biết dùng password_hash làm mật khẩu
-    public function getAuthPassword()
-    {
-        return $this->password_hash;
-    }
-}
-=======
     // Ẩn cột mật khẩu khi trả về JSON
     protected $hidden = [
         'password_hash',
@@ -68,4 +43,4 @@ class User extends Authenticatable
         return 'password_hash';
     }
 }
->>>>>>> hai/profileUser
+
